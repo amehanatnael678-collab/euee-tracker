@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="EUEE Tracker">
+<title>EUEE Master Plan Tracker</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface2: #22223b;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0eeff;
+    --text2: #a09ab8;
+    --text3: #6b6580;
+    --accent: #7c6aff;
+    --accent2: #a08eff;
+    --green: #2dd4a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app { max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+
+  .hero {
+    padding: 28px 20px 20px;
+    background: linear-gradient(180deg, rgba(124,106,255,0.15) 0%, transparent 100%);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+
+  .hero-title { font-family: 'Noto Serif Ethiopic', serif; font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .hero-sub { font-size: 11px; color: var(--text3); margin-top: 3px; letter-spacing: 0.05em; }
+
+  .reset-btn {
+    background: transparent; border: 0.5px solid var(--border2); color: var(--text3);
+    font-size: 11px; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-family: inherit;
+  }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .stat { background: var(--surface2); border: 0.5px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat-val { font-size: 20px; font-weight: 500; }
+  .stat-val.green { color: var(--green); }
+  .stat-val.accent { color: var(--accent2); }
+  .stat-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; font-family: 'Noto Serif Ethiopic', serif; }
+
+  .progress-wrap { background: rgba(255,255,255,0.05); border-radius: 99px; height: 6px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: var(--text3); text-align: right; }
+
+  .tabs-wrap { padding: 12px 20px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; gap: 6px; padding-bottom: 12px; width: max-content; }
+
+  .tab {
+    padding: 7px 14px; border-radius: 99px; border: 0.5px solid var(--border);
+    font-size: 12px; cursor: pointer; background: transparent; color: var(--text3);
+    font-family: inherit; white-space: nowrap; transition: all 0.15s;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 500; }
+
+  .subj-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .subj-bar-label { font-size: 11px; color: var(--text3); width: 80px; flex-shrink: 0; font-family: 'Noto Serif Ethiopic', serif; }
+  .subj-bar-track { flex: 1; background: rgba(255,255,255,0.05); border-radius: 99px; height: 4px; overflow: hidden; }
+  .subj-bar-fill { height: 4px; border-radius: 99px; transition: width 0.3s; }
+  .subj-bar-count { font-size: 10px; color: var(--text3); min-width: 28px; text-align: right; }
+
+  .days-section { padding: 12px 20px 0; }
+  .section-header { font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+
+  .day-card {
+    background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.15s; user-select: none; -webkit-user-select: none;
+  }
+  .day-card:active { transform: scale(0.98); }
+  .day-card.done { background: rgba(45,212,160,0.06); border-color: rgba(45,212,160,0.2); }
+  .day-card.done .day-units { color: var(--green); }
+
+  .day-left { min-width: 44px; text-align: center; }
+  .day-num-label { font-size: 10px; color: var(--text3); font-family: 'Noto Serif Ethiopic', serif; }
+  .day-date { font-size: 9px; color: var(--text3); margin-top: 2px; font-family: 'Noto Serif Ethiopic', serif; line-height: 1.4; }
+  .day-mid { flex: 1; min-width: 0; }
+  .day-units { font-size: 13px; line-height: 1.4; margin-bottom: 5px; }
+
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 99px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+
+  .check {
+    width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 13px;
+  }
+  .day-card.done .check { background: var(--green); border-color: var(--green); color: #0f0f1a; }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 0.5px solid var(--border);
+    padding: 12px 20px; display: flex; justify-content: center; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text3); font-family: 'Noto Serif Ethiopic', serif;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .bottom-pct { font-size: 14px; font-weight: 600; color: var(--accent2); font-family: 'IBM Plex Mono', monospace; }
+
+  /* Install banner */
+  #install-banner {
+    margin: 12px 20px 0;
+    background: linear-gradient(135deg, rgba(124,106,255,0.15), rgba(45,212,160,0.1));
+    border: 0.5px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  #install-banner.show { display: flex; }
+  #install-banner .banner-text { flex: 1; font-size: 12px; color: var(--text2); font-family: 'Noto Serif Ethiopic', serif; line-height: 1.5; }
+  #install-btn {
+    background: var(--accent); color: white; border: none;
+    padding: 8px 16px; border-radius: 8px; font-size: 12px;
+    cursor: pointer; font-family: inherit; white-space: nowrap; font-weight: 500;
+  }
+  #dismiss-btn { background: transparent; border: none; color: var(--text3); font-size: 18px; cursor: pointer; padding: 0 2px; }
+
+  /* iOS install guide */
+  #ios-guide {
+    display: none;
+    margin: 12px 20px 0;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'Noto Serif Ethiopic', serif;
+    line-height: 1.8;
+  }
+  #ios-guide.show { display: block; }
+  #ios-guide strong { color: var(--accent2); }
+  .close-guide { float: right; background: none; border: none; color: var(--text3); font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-title">📚 EUEE Master Plan</div>
+        <div class="hero-sub">STUDY TRACKER — 2017 E.C</div>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">Reset</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="progress-wrap"><div class="progress-fill" id="overall-bar" style="width:0%"></div></div>
+    <div class="progress-label" id="pct-label">0%</div>
+  </div>
+
+  <!-- Android install banner -->
+  <div id="install-banner">
+    <div class="banner-text">📲 ይህን App ስልክህ Home Screen ላይ ጫን!</div>
+    <button id="install-btn" onclick="installPWA()">ጫን</button>
+    <button id="dismiss-btn" onclick="dismissBanner()">✕</button>
+  </div>
+
+  <!-- iOS guide -->
+  <div id="ios-guide">
+    <button class="close-guide" onclick="this.parentElement.classList.remove('show')">✕</button>
+    <strong>iPhone ላይ እንዴት ይጫናል:</strong><br>
+    1. Safari browser ተጠቀም<br>
+    2. ታች ያለውን <strong>Share ⎦</strong> ጫን<br>
+    3. <strong>"Add to Home Screen"</strong> ምረጥ<br>
+    4. <strong>Add</strong> ጫን ✅
+  </div>
+
+  <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+  <div id="subj-bars"></div>
+  <div class="days-section">
+    <div class="section-header" id="sec-header">ሁሉም ቀናት</div>
+    <div id="days-list"></div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <span>ያጠናቀቁ ቀናት</span>
+  <span class="bottom-pct" id="footer-pct">0 / 34</span>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────
+const DAYS = [
+  {id:1,day:"ቀን 50",date:"ሚያዝያ 16\nአርብ",subject:"chem",grade:"Grade 9",units:"Unit 1,2,3 — Atomic Structure & Bonding"},
+  {id:2,day:"ቀን 49",date:"ሚያዝያ 17\nቅዳሜ",subject:"chem",grade:"Grade 9",units:"Unit 4–5 — Stoichiometry & Matter"},
+  {id:3,day:"ቀን 48",date:"ሚያዝያ 18\nእሁድ",subject:"eng",grade:"English & Aptitude",units:"Grammar & Classification"},
+  {id:4,day:"ቀን 47",date:"ሚያዝያ 26\nሰኞ",subject:"chem",grade:"Grade 11",units:"Unit 1–2 — Atomic Structure & Bonding"},
+  {id:5,day:"ቀን 46",date:"ሚያዝያ 27\nማክሰኞ",subject:"chem",grade:"Grade 11",units:"Unit 3–6 — Kinetics, Equilibrium, Thermo"},
+  {id:6,day:"ቀን 45",date:"ሚያዝያ 28\nረቡዕ",subject:"chem",grade:"Grade 10",units:"Unit 1–3 — Solutions & Inorganic Chem"},
+  {id:7,day:"ቀን 44",date:"ሚያዝያ 29\nሐሙስ",subject:"chem",grade:"Grade 10",units:"Unit 4–6 — Electrochemistry & Hydrocarbons"},
+  {id:8,day:"ቀን 43",date:"ሚያዝያ 30\nአርብ",subject:"chem",grade:"Grade 12",units:"Unit 1–5 — Acid-Base, Polymers, Industrial"},
+  {id:9,day:"ቀን 42",date:"ግንቦት 1\nቅዳሜ",subject:"bio",grade:"Grade 9",units:"Unit 1–4 — Cell & Human Biology"},
+  {id:10,day:"ቀን 41",date:"ግንቦት 2\nእሁድ",subject:"eng",grade:"English & Aptitude",units:"Tenses & Logical Reasoning"},
+  {id:11,day:"ቀን 40",date:"ግንቦት 3\nሰኞ",subject:"bio",grade:"Grade 11",units:"Unit 1–3 — Cell Bio, Enzymes, Metabolism"},
+  {id:12,day:"ቀን 39",date:"ግንቦት 4\nማክሰኞ",subject:"bio",grade:"Grade 11",units:"Unit 4–6 — Genetics & Micro-organisms"},
+  {id:13,day:"ቀን 38",date:"ግንቦት 5\nረቡዕ",subject:"bio",grade:"Grade 10",units:"Unit 1–3 — Plants, Heredity, Environment"},
+  {id:14,day:"ቀን 37",date:"ግንቦት 6\nሐሙስ",subject:"bio",grade:"Grade 10",units:"Unit 4–6 — Evolution & Ecology"},
+  {id:15,day:"ቀን 36",date:"ግንቦት 7\nአርብ",subject:"bio",grade:"Grade 12",units:"Unit 1–2 — Evolution & Genetics"},
+  {id:16,day:"ቀን 35",date:"ግንቦት 8\nቅዳሜ",subject:"bio",grade:"Grade 12",units:"Unit 3–5 — Behavior & Ecology"},
+  {id:17,day:"ቀን 34",date:"ግንቦት 9\nእሁድ",subject:"eng",grade:"English & Aptitude",units:"Passive Voice & Quantitative"},
+  {id:18,day:"ቀን 33",date:"ግንቦት 10\nሰኞ",subject:"phys",grade:"Grade 9",units:"Unit 1–4 — Motion, Force & Work"},
+  {id:19,day:"ቀን 32",date:"ግንቦት 11\nማክሰኞ",subject:"phys",grade:"Grade 10",units:"Unit 1–4 — Energy, Electricity & Light"},
+  {id:20,day:"ቀን 31",date:"ግንቦት 12\nረቡዕ",subject:"phys",grade:"Grade 11",units:"Unit 1–3 — Vectors & Dynamics"},
+  {id:21,day:"ቀን 30",date:"ግንቦት 13\nሐሙስ",subject:"phys",grade:"Grade 11",units:"Unit 4–6 — Work, Heat & Fluid"},
+  {id:22,day:"ቀን 29",date:"ግንቦት 14\nአርብ",subject:"phys",grade:"Grade 12",units:"Unit 1–3 — Thermodynamics & EM"},
+  {id:23,day:"ቀን 28",date:"ግንቦት 15\nቅዳሜ",subject:"phys",grade:"Grade 12",units:"Unit 4–5 — AC & Electronics"},
+  {id:24,day:"ቀን 27",date:"ግንቦት 16\nእሁድ",subject:"eng",grade:"English & Aptitude",units:"Conditionals & Data Interpretation"},
+  {id:25,day:"ቀን 26",date:"ግንቦት 17\nሰኞ",subject:"math",grade:"Grade 9",units:"Unit 1–4 — Number System & Algebra"},
+  {id:26,day:"ቀን 25",date:"ግንቦት 18\nማክሰኞ",subject:"math",grade:"Grade 10",units:"Unit 1–4 — Functions, Geometry & Trig"},
+  {id:27,day:"ቀን 24",date:"ግንቦት 19\nረቡዕ",subject:"math",grade:"Grade 11",units:"Unit 1–3 — Matrices, Relations & Vectors"},
+  {id:28,day:"ቀን 23",date:"ግንቦት 20\nሐሙስ",subject:"math",grade:"Grade 11",units:"Unit 4–8 — Complex No, Stats & Prob"},
+  {id:29,day:"ቀን 22",date:"ግንቦት 21\nአርብ",subject:"math",grade:"Grade 12",units:"Unit 1–2 — Sequences, Series & Limits"},
+  {id:30,day:"ቀን 21",date:"ግንቦት 22\nቅዳሜ",subject:"math",grade:"Grade 12",units:"Unit 3–4 — Calculus"},
+  {id:31,day:"ቀን 20",date:"ግንቦት 23\nእሁድ",subject:"eng",grade:"English & Aptitude",units:"Writing & Final Practice"},
+  {id:32,day:"ቀን 19",date:"ግንቦት 24\nሰኞ",subject:"math",grade:"Grade 12",units:"General Revision"},
+  {id:33,day:"ቀን 18–8",date:"ግንቦት 25\nሰኔ 5",subject:"prac",grade:"Practice",units:"EUEE Past Exams 2013–2016 + Model"},
+  {id:34,day:"ቀን 7–1",date:"ሰኔ 6\nሰኔ 13",subject:"rev",grade:"Revision",units:"ሙሉ ክለሳ + Mistake Notebook"},
+];
+
+const SUBJECTS = {
+  all:  {label:"ሁሉም",color:"#7c6aff"},
+  chem: {label:"Chemistry 📘",color:"#4da6ff"},
+  bio:  {label:"Biology 🧬",color:"#2dd4a0"},
+  phys: {label:"Physics ⚡",color:"#ffb84d"},
+  math: {label:"Maths 📐",color:"#b06bff"},
+  eng:  {label:"English",color:"#ff6b9d"},
+  prac: {label:"Practice 🧪",color:"#8a8a9a"},
+  rev:  {label:"Revision 📚",color:"#ff7c5c"},
+};
+
+const BADGE_STYLE = {
+  chem:"background:#0c2a40;color:#4da6ff;",
+  bio:"background:#0a2a20;color:#2dd4a0;",
+  phys:"background:#2a1e00;color:#ffb84d;",
+  math:"background:#1a0a2a;color:#b06bff;",
+  eng:"background:#2a0a18;color:#ff6b9d;",
+  prac:"background:#1a1a22;color:#8a8a9a;",
+  rev:"background:#2a0e08;color:#ff7c5c;",
+};
+
+// ── State ─────────────────────────────────────────────────────────
+let done = [];
+try { done = JSON.parse(localStorage.getItem('euee_done')||'[]'); } catch(e){}
+let activeTab = 'all';
+
+function save() { try { localStorage.setItem('euee_done', JSON.stringify(done)); } catch(e){} }
+
+function toggle(id) {
+  const i = done.indexOf(id);
+  if (i >= 0) done.splice(i,1); else done.push(id);
+  save(); render();
+}
+
+function resetAll() {
+  if (confirm('ሁሉንም ዳግም ማስጀመር ይፈልጋሉ?')) { done=[]; save(); render(); }
+}
+
+function setTab(t) { activeTab=t; render(); }
+
+// ── Render ────────────────────────────────────────────────────────
+function render() {
+  const total = DAYS.length;
+  const doneCount = done.length;
+  const pct = Math.round(doneCount/total*100);
+
+  document.getElementById('overall-bar').style.width = pct+'%';
+  document.getElementById('pct-label').textContent = pct+'%';
+  document.getElementById('footer-pct').textContent = doneCount+' / '+total;
+
+  document.getElementById('stats').innerHTML = [
+    {val:doneCount, lbl:'ያጠናቀቅኩ', cls:'green'},
+    {val:total-doneCount, lbl:'የቀሩ', cls:''},
+    {val:pct+'%', lbl:'ሂደት', cls:'accent'},
+  ].map(s=>`<div class="stat"><div class="stat-val ${s.cls}">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('');
+
+  document.getElementById('tabs').innerHTML = Object.entries(SUBJECTS).map(([k,v])=>
+    `<button class="tab${activeTab===k?' active':''}" onclick="setTab('${k}')">${v.label}</button>`
+  ).join('');
+
+  const sbEl = document.getElementById('subj-bars');
+  if (activeTab==='all') {
+    const keys = Object.keys(SUBJECTS).filter(k=>k!=='all');
+    sbEl.innerHTML = '<div style="padding:12px 20px 4px;">'+keys.map(k=>{
+      const t=DAYS.filter(d=>d.subject===k).length;
+      const d=DAYS.filter(d=>d.subject===k&&done.includes(d.id)).length;
+      const p=t?Math.round(d/t*100):0;
+      return `<div class="subj-bar-row">
+        <div class="subj-bar-label">${SUBJECTS[k].label.replace(/[📘🧬⚡📐🧪📚]/g,'').trim()}</div>
+        <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${p}%;background:${SUBJECTS[k].color}"></div></div>
+        <div class="subj-bar-count">${d}/${t}</div>
+      </div>`;
+    }).join('')+'</div>';
+  } else { sbEl.innerHTML=''; }
+
+  const filtered = activeTab==='all' ? DAYS : DAYS.filter(d=>d.subject===activeTab);
+  document.getElementById('sec-header').textContent =
+    activeTab==='all' ? 'ሁሉም ቀናት — '+total+' ቀናት' : SUBJECTS[activeTab].label+' — '+filtered.length+' ቀናት';
+
+  document.getElementById('days-list').innerHTML = filtered.map(d=>{
+    const isDone = done.includes(d.id);
+    return `<div class="day-card${isDone?' done':''}" onclick="toggle(${d.id})">
+      <div class="day-left">
+        <div class="day-num-label">${d.day}</div>
+        <div class="day-date">${d.date.replace('\n','<br>')}</div>
+      </div>
+      <div class="day-mid">
+        <div class="day-units">${d.units}</div>
+        <span class="badge" style="${BADGE_STYLE[d.subject]}">${d.grade}</span>
+      </div>
+      <div class="check">${isDone?'✓':''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── PWA Install ───────────────────────────────────────────────────
+let deferredPrompt = null;
+
+// Detect iOS
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const isInStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('pwa_dismissed') && !isInStandalone) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+  });
+}
+
+function dismissBanner() {
+  localStorage.setItem('pwa_dismissed','1');
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// Show iOS guide if on iOS Safari and not already installed
+if (isIOS && !isInStandalone && !localStorage.getItem('ios_guide_dismissed')) {
+  document.getElementById('ios-guide').classList.add('show');
+}
+
+// ── Inline Service Worker (via Blob) ─────────────────────────────
+const swCode = `
+const CACHE='euee-v1';
+const FILES=['./'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
+  self.skipWaiting();
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch',e=>{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
+});
+`;
+
+if ('serviceWorker' in navigator) {
+  const blob = new Blob([swCode], {type:'text/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl, {scope: '/'})
+    .catch(()=>{}); // fails silently on file:// — that's ok
+}
+
+render();
+</script>
+</body>
+</html>
